@@ -266,8 +266,7 @@
 
   </div>
 
-  <script src="../profiles.js?v=20261203"></script>
-  <script src="../service-details.js"></script>
+  <script src="../profiles.js?v=20261203b"></script>
   <script>
     const PROFILE_CONFIG = window.PROFILE_CONFIG || {};
     const LEGACY_CITY_CONFIG = {
@@ -373,8 +372,6 @@
       showInvalidLink();
     }
 
-    if (cfg && cfg.serviceDetails) setupServiceDetails(cfg);
-
     let selectedRating = null;
 
     function applyPositiveCopy(rating){
@@ -395,7 +392,6 @@
     document.querySelectorAll('.rating-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         selectedRating = btn.dataset.rating;
-        if (cfg && cfg.serviceDetails) return;
         if (selectedRating === 'excellent' || selectedRating === 'good') {
           if (isCustomerMode) {
             resetCustomerHelper();
@@ -416,15 +412,28 @@
 
     const SERVICE_TYPES = [
       { key: 'water', label: 'Water Damage', icon: '💧',
-        services: ['water damage restoration','water damage repair','flood cleanup','emergency flood cleanup','flood damage cleanup','water cleanup','flood repair','water mitigation','water remediation','basement water restoration'],
-        companies: ['restoration company','water damage service','water removal company','flood restoration service'] },
+        services: ['water damage restoration','water damage repair','flood cleanup','emergency flood cleanup','flood damage cleanup','water cleanup','flood repair','water mitigation','water remediation','basement water restoration',
+          'emergency flood services','restoration services','cleanup and restoration services',
+          'basement flooding cleanup','flooded basement cleanup','flood restoration services',
+          'basement flood repair','flood clean up services','home water damage repair',
+          'water restoration cleanup','water damage emergency response','basement water damage repair',
+          'home flood cleanup','home flood emergency response'],
+        companies: ['restoration company','water damage service','water removal company','flood restoration service'],
+        searches: ['restoration companies near me','water restoration companies'] },
       { key: 'roofing', label: 'Roofing', icon: '🏠',
-        services: ['roof repair','roof replacement','emergency roof repair','storm damage roof repair','roof insurance claim repair','roof tarp'],
+        services: ['roof repair','roof replacement','emergency roof repair','storm damage roof repair','roof insurance claim repair','roof tarp installation','roofing'],
         companies: ['roofing contractor','roofer'] },
       { key: 'spill', label: 'Spill Cleanup', icon: '🛢️',
-        services: ['spill cleanup','emergency spill cleanup','diesel spill cleanup','fuel spill cleanup','chemical spill cleanup','truck spill cleanup','highway spill cleanup','cargo spill cleanup','hazmat cleanup'],
-        companies: ['spill response company','hazmat cleanup company'] }
-    ];
+        services: ['spill cleanup','emergency spill cleanup','diesel spill cleanup','fuel spill cleanup','chemical spill cleanup','truck spill cleanup','highway spill cleanup','cargo spill cleanup','hazmat cleanup',
+          'emergency spill response','emergency hazmat cleanup','24 hour spill response',
+          'diesel fuel spill cleanup','emergency fuel spill cleanup','truck accident spill cleanup',
+          'hazmat spill response','emergency chemical spill response'],
+        companies: ['spill response company','hazmat cleanup company'],
+        searches: ['hazmat cleanup near me','spill cleanup near me','fuel spill cleanup near me'] },
+      { key: 'plumbing', label: 'Plumbing', icon: '🔧',
+        services: ['plumbing','emergency plumbing','drain cleaning','leak repair','pipe repair'],
+        companies: ['plumber','plumbing company'] }
+    ].filter(item => item.key !== 'plumbing' || cfg?.service === 'plumbing' || params.get('s')?.toLowerCase() === 'plumbing');
 
     function initialService(){
       const keys = SERVICE_TYPES.map(item => item.key);
@@ -677,7 +686,10 @@
       });
       const service = SERVICE_TYPES.find(item => item.key === customerState.service) || SERVICE_TYPES[0];
       const opener = randomFrom(KEYWORD_OPENERS).replace('{s}', randomFrom(service.services));
-      const closer = randomFrom(KEYWORD_CLOSERS).replace('{c}', randomFrom(service.companies));
+      const company = randomFrom(service.companies.concat(service.searches || []));
+      const closer = service.companies.includes(company)
+        ? randomFrom(KEYWORD_CLOSERS).replace('{c}', company)
+        : `If you’re searching for “${company}”, I’d recommend this team.`;
       textarea.value = `${opener} ${details.join(' ')} ${closer}`;
     }
 
