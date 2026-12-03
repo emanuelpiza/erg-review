@@ -266,7 +266,8 @@
 
   </div>
 
-  <script src="../profiles.js"></script>
+  <script src="../profiles.js?v=20261203"></script>
+  <script src="../service-details.js"></script>
   <script>
     const PROFILE_CONFIG = window.PROFILE_CONFIG || {};
     const LEGACY_CITY_CONFIG = {
@@ -372,6 +373,8 @@
       showInvalidLink();
     }
 
+    if (cfg && cfg.serviceDetails) setupServiceDetails(cfg);
+
     let selectedRating = null;
 
     function applyPositiveCopy(rating){
@@ -392,6 +395,7 @@
     document.querySelectorAll('.rating-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         selectedRating = btn.dataset.rating;
+        if (cfg && cfg.serviceDetails) return;
         if (selectedRating === 'excellent' || selectedRating === 'good') {
           if (isCustomerMode) {
             resetCustomerHelper();
